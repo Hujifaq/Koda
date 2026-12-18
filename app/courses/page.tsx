@@ -190,6 +190,13 @@ export default function CoursesPage() {
         
         const uniqueCategories = Array.from(new Set(data.map((c) => c.category)));
         setCategories(["All Categories", ...uniqueCategories]);
+
+        // Accept ?q= and ?category= links, e.g. from the home page search.
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("q");
+        const category = params.get("category");
+        if (q) setSearchQuery(q);
+        if (category && uniqueCategories.includes(category)) setSelectedCategory(category);
       } catch (error) {
         console.error("Error fetching courses:", error);
       } finally {
