@@ -12,6 +12,7 @@ import TextGradientScroll from "../components/TextGradientScroll";
 import SliderSection from "../components/SliderSection";
 import SvgDraw from "../components/SvgDraw";
 import { KodaSignature } from "../components/KodaSignature";
+import { FiAward, FiCode, FiUsers } from "react-icons/fi";
 
 // Dynamically import ZoomParallax to avoid SSR issues with framer-motion
 const ZoomParallaxSection = dynamic(() => import("../components/ZoomParallax"), { ssr: false });
@@ -161,45 +162,66 @@ export default function CareersPage() {
         
 
       
-        <div ref={missionContainerRef} className="py-24 md:py-32 px-6 md:px-12 max-w-6xl mx-auto flex flex-col items-center text-center">
-          <h2 className="mission-item text-[2.5rem] md:text-[4rem] font-bold text-[#1a4a1f] mb-8 leading-tight">
-            Our <span className="relative inline-block">
-              Mission
-             
-              <svg className="absolute w-full h-[16px] -bottom-2 left-0 z-[1]" viewBox="0 0 200 20" preserveAspectRatio="none" fill="none">
-                <path
-                  className="mission-path"
-                  d="M 5 15 Q 100 0 195 15"
-                  stroke="#163d1a"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </h2>
-          <p className="mission-item text-[#2a6631] text-[17px] md:text-[22px] leading-relaxed max-w-2xl mb-20 font-medium">
-            We believe that learning to code shouldn't be confusing or isolating. Our platform breaks down complex concepts so you can focus on building.
-          </p>
+        <div ref={missionContainerRef} className="py-24 md:py-32 px-6 md:px-12 max-w-6xl mx-auto">
+          <div className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-end md:gap-16">
+            <h2 className="mission-item text-[2.75rem] md:text-[5rem] font-bold text-[#1a1a1a] leading-[1.02] tracking-[-0.03em]">
+              Our <span className="relative inline-block">
+                Mission
+                <svg className="absolute w-full h-[16px] -bottom-2 left-0 z-[1]" viewBox="0 0 200 20" preserveAspectRatio="none" fill="none">
+                  <path
+                    className="mission-path"
+                    d="M 5 15 Q 100 0 195 15"
+                    stroke="#7c5cff"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h2>
+            <p className="mission-item text-[#1a1a1a]/80 text-[17px] md:text-[21px] leading-relaxed font-medium md:pb-2">
+              We believe that learning to code shouldn&apos;t be confusing or isolating. Our platform breaks down complex concepts so you can focus on building.
+            </p>
+          </div>
 
-          <div className="grid md:grid-cols-3 gap-12 text-left w-full">
-            <div className="mission-item flex flex-col gap-3 bg-white px-8 py-8 rounded-lg shadow-lg hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
-              <h3 className="text-xl font-bold text-[#163d1a]">Learn by Doing</h3>
-              <p className="text-[#2a6631] leading-relaxed">
-                We believe that the only way to master web development is to get your hands dirty building real, production-ready applications.
-              </p>
-            </div>
-            <div className="mission-item flex flex-col gap-3 bg-white px-8 py-8 rounded-lg shadow-lg hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
-              <h3 className="text-xl font-bold text-[#163d1a]">Expert-Led Engineering</h3>
-              <p className="text-[#2a6631] leading-relaxed">
-                Every course is crafted by senior software engineers who bring real-world production experience straight to your screen.
-              </p>
-            </div>
-            <div className="mission-item flex flex-col gap-3 bg-white px-8 py-8 rounded-lg shadow-lg hover:-translate-y-2 hover:shadow-xl transition-all duration-300">
-              <h3 className="text-xl font-bold text-[#163d1a]">Developer Community</h3>
-              <p className="text-[#2a6631] leading-relaxed">
-                Join a thriving community of developers. Review code together, share bugs (and fixes), and build a network for your tech career.
-              </p>
-            </div>
+          <div className="mt-16 md:mt-24 grid gap-8 md:grid-cols-3 md:gap-7">
+            {[
+              {
+                title: "Learn by Doing",
+                body: "We believe that the only way to master web development is to get your hands dirty building real, production-ready applications.",
+                icon: <FiCode aria-hidden />,
+                bg: "bg-[#ffd84d]",
+                tilt: "md:-rotate-2",
+                offset: "",
+              },
+              {
+                title: "Expert-Led Engineering",
+                body: "Every course is crafted by senior software engineers who bring real-world production experience straight to your screen.",
+                icon: <FiAward aria-hidden />,
+                bg: "bg-white",
+                tilt: "md:rotate-1",
+                offset: "md:mt-12",
+              },
+              {
+                title: "Developer Community",
+                body: "Join a thriving community of developers. Review code together, share bugs (and fixes), and build a network for your tech career.",
+                icon: <FiUsers aria-hidden />,
+                bg: "bg-[#cfc4ff]",
+                tilt: "md:-rotate-1",
+                offset: "md:mt-5",
+              },
+            ].map((item) => (
+              <div key={item.title} className={`mission-item ${item.offset}`}>
+                <div
+                  className={`${item.bg} ${item.tilt} flex h-full flex-col gap-4 rounded-3xl border-[2.5px] border-[#1a1a1a] p-7 shadow-[6px_6px_0_#1a1a1a] transition-transform duration-300 hover:-translate-y-1.5 hover:rotate-0 md:p-8`}
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border-[2.5px] border-[#1a1a1a] bg-[#6ee7b7] text-xl text-[#1a1a1a]">
+                    {item.icon}
+                  </span>
+                  <h3 className="text-[1.4rem] font-bold leading-tight tracking-tight text-[#1a1a1a]">{item.title}</h3>
+                  <p className="leading-relaxed text-[#1a1a1a]/75">{item.body}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
         <ZoomParallaxSection />

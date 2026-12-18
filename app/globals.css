@@ -25,6 +25,26 @@ body {
   overflow-x: hidden;
 }
 
+/* Hero illustration drift (see HeroIllustration.tsx). */
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(5deg); }
+}
+@keyframes hero-twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.6); opacity: 0.5; }
+}
+.anim-float { animation: hero-float 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-bob { animation: hero-bob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-twinkle { animation: hero-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-float, .anim-bob, .anim-twinkle { animation: none; }
+}
+
 
 
 .shape-triangle {
