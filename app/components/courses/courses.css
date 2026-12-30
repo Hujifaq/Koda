@@ -1,0 +1,10 @@
+/* Thai letters are drawn larger and taller than Darker Grotesque's, so they get their own size and leading. */
+.thai { font-family: var(--font-thai), sans-serif; font-size: .76em; font-weight: 450; line-height: 1.6; }
+
+.course-faq summary { list-style: none; }
+.course-faq summary::-webkit-details-marker { display: none; }
+.course-faq[open] summary svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .course-skeleton { animation: none; }
+}

@@ -2,6 +2,7 @@
 
 
 :root {
+  --nav-h: 84px; /* height reserved for SiteNav */
   --background: #f3f3f3;
   --foreground: #000000;
   --transition-stroke-1: #ffea28;
@@ -9,6 +10,10 @@
   --base-100: #fafaf0;
   --base-200: #deded5;
   --base-500: #0f0f0fff;
+}
+
+@media (min-width: 48rem) {
+  :root { --nav-h: 116px; }
 }
 
 @theme inline {
@@ -78,3 +83,44 @@ html {
 }
   
   
+
+/* Fade behind SiteNav: a blur that builds towards the top, under a tint with an eased
+   falloff (a plain two-stop gradient shows a visible edge where it starts). */
+.nav-fade { position: absolute; inset: 0 0 auto; height: calc(var(--nav-h) * 1.55); transition: opacity .4s ease; }
+.nav-tint {
+  --fade: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / .97) 40%, rgb(0 0 0 / .89) 49%, rgb(0 0 0 / .72) 58%, rgb(0 0 0 / .49) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .11) 85%, rgb(0 0 0 / .03) 93%, transparent 100%);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+.nav-blur-1 { --blur: 2px; --fade: linear-gradient(to bottom, #000 60%, transparent 100%); }
+.nav-blur-2 { --blur: 5px; --fade: linear-gradient(to bottom, #000 45%, transparent 85%); }
+.nav-blur-3 { --blur: 12px; --fade: linear-gradient(to bottom, #000 35%, transparent 70%); }
+.nav-blur-1, .nav-blur-2, .nav-blur-3 {
+  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur));
+  -webkit-mask-image: var(--fade); mask-image: var(--fade);
+}
+
+/* Phone menu. Three circles grow from the menu button one after another; the links rise once the last has passed.
+   Closing runs the other way, faster. */
+.menu { --at: calc(100% - 42px) 42px; visibility: hidden; transition: visibility 0s .6s; }
+.menu-wipe { position: absolute; inset: 0; clip-path: circle(0 at var(--at)); transition: clip-path .5s cubic-bezier(.6, 0, .3, 1); }
+.menu-wipe:nth-child(1) { transition-delay: .1s; }
+.menu-wipe:nth-child(2) { transition-delay: .05s; }
+.menu[data-open] { visibility: visible; transition-delay: 0s; }
+.menu[data-open] .menu-wipe { clip-path: circle(150% at var(--at)); transition-duration: .85s; transition-timing-function: cubic-bezier(.65, 0, .2, 1); }
+.menu[data-open] .menu-wipe:nth-child(1) { transition-delay: 0s; }
+.menu[data-open] .menu-wipe:nth-child(2) { transition-delay: .08s; }
+.menu[data-open] .menu-wipe:nth-child(3) { transition-delay: .16s; }
+.menu-item { opacity: 0; transform: translateY(70%); transition: transform .3s ease-in, opacity .2s; }
+.menu[data-open] .menu-item { opacity: 1; transform: none; transition: transform .75s cubic-bezier(.22, 1, .36, 1), opacity .3s; transition-delay: calc(.38s + var(--i) * .06s); }
+@media (min-width: 768px) { .menu { --at: calc(100% - 5.6vw - 22px) 58px; } }
+
+.burger { position: relative; width: 22px; height: 16px; }
+.burger i { position: absolute; left: 0; top: 7px; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform .45s cubic-bezier(.6, 0, .2, 1), opacity .2s; }
+.burger i:nth-child(1) { transform: translateY(-7px); }
+.burger i:nth-child(3) { transform: translateY(7px); }
+.burger[data-open] i:nth-child(1) { transform: rotate(45deg); }
+.burger[data-open] i:nth-child(2) { transform: scaleX(0); opacity: 0; }
+.burger[data-open] i:nth-child(3) { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .menu, .menu-wipe, .menu-item, .burger i { transition: none !important; }
+}

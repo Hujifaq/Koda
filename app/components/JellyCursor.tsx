@@ -13,7 +13,7 @@ export function JellyCursor() {
     const elasticCursor = cursorRef.current;
     const pos = { x: 0, y: 0 };
     const vel = { x: 0, y: 0 };
-    let targetPos = { x: 0, y: 0 };
+    const targetPos = { x: 0, y: 0 };
     let isHoveringClickable = false;
     let animationFrameId: number;
 
@@ -46,10 +46,6 @@ export function JellyCursor() {
         setScaleX(1 + scale);
         setScaleY(1 - scale);
       }
-
-     
-      document.body.style.setProperty('--jelly-x', `${pos.x}px`);
-      document.body.style.setProperty('--jelly-y', `${pos.y}px`);
     }
 
     function animate() {

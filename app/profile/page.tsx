@@ -1,11 +1,11 @@
 "use client";
 
+import { SiteNav } from "../components/SiteNav";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { FiUser, FiMail, FiLock, FiLogOut, FiArrowLeft } from "react-icons/fi";
+import { FiUser, FiMail, FiLock, FiLogOut } from "react-icons/fi";
 import { FaUser } from "react-icons/fa";
-import Link from "next/link";
 import gsap from "gsap";
 import ImageTrail from "../components/ImageTrail";
 
@@ -28,7 +28,6 @@ export default function ProfilePage() {
 
   const cursorRef = useRef<HTMLDivElement>(null);
   const leftPanelRef = useRef<HTMLDivElement>(null);
-  const homeButtonRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -36,11 +35,9 @@ export default function ProfilePage() {
 
     const cursor = cursorRef.current;
     const leftPanel = leftPanelRef.current;
-    const homeBtn = homeButtonRef.current;
-    if (!cursor || !leftPanel || !homeBtn) return;
+    if (!cursor || !leftPanel) return;
 
     leftPanel.style.cursor = 'none';
-    homeBtn.style.cursor = 'none';
 
     gsap.set(cursor, { xPercent: -50, yPercent: -50 });
 
@@ -73,41 +70,14 @@ export default function ProfilePage() {
       });
     };
 
-    const onHomeEnter = () => {
-      gsap.to(cursor, {
-        width: 64,
-        height: 64,
-        backgroundColor: "#1a1a1a",
-        opacity: 1,
-        scale: 1,
-        duration: 0.55,
-        ease: "elastic.out(1.2, 0.5)",
-      });
-      gsap.set(cursor, { innerHTML: `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>` });
-    };
-    const onHomeLeave = () => {
-      gsap.to(cursor, {
-        width: 0,
-        height: 0,
-        opacity: 0,
-        scale: 0.2,
-        duration: 0.35,
-        ease: "back.in(2)",
-      });
-      gsap.set(cursor, { innerHTML: "" });
-    };
 
     leftPanel.addEventListener("mouseenter", onLeftEnter);
     leftPanel.addEventListener("mouseleave", onLeftLeave);
-    homeBtn.addEventListener("mouseenter", onHomeEnter);
-    homeBtn.addEventListener("mouseleave", onHomeLeave);
 
     return () => {
       window.removeEventListener("mousemove", onMove);
       leftPanel.removeEventListener("mouseenter", onLeftEnter);
       leftPanel.removeEventListener("mouseleave", onLeftLeave);
-      homeBtn.removeEventListener("mouseenter", onHomeEnter);
-      homeBtn.removeEventListener("mouseleave", onHomeLeave);
     };
   }, [status, session]);
 
@@ -194,20 +164,14 @@ export default function ProfilePage() {
         }}
       />
 
-      <main className="min-h-screen w-full flex flex-col lg:flex-row bg-[#f5f3ef]">
-        <Link
-          ref={homeButtonRef}
-          href="/"
-          className="absolute top-6 right-6 lg:left-6 lg:right-auto z-[999] flex items-center gap-2 px-4 py-2 rounded-xl bg-white/80 border border-neutral-200/50 backdrop-blur-sm text-neutral-700 text-xs font-semibold shadow-sm transition-all hover:-translate-y-[1px]"
-        >
-          <FiArrowLeft className="text-sm" />
-          Back to Home
-        </Link>
+      <SiteNav bg="#f5f3ef" />
+
+      <main className="min-h-[calc(100svh-var(--nav-h))] w-full flex flex-col lg:flex-row bg-[#f5f3ef]">
 
         {/* Left Side: Interactive ImageTrail */}
         <div 
           ref={leftPanelRef}
-          className="hidden lg:block lg:w-[50%] bg-[#0a0a0a] min-h-screen relative overflow-hidden"
+          className="hidden lg:block lg:w-[50%] bg-[#0a0a0a] min-h-[calc(100svh-var(--nav-h))] relative overflow-hidden"
         >
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none select-none">
             <h2 className="text-[min(60px,5.6vw)] leading-tight font-semibold tracking-tight text-white opacity-80 text-center">
@@ -218,7 +182,7 @@ export default function ProfilePage() {
         </div>
 
       {/* Right Side: Profile Form */}
-      <div className="w-full lg:w-[50%] min-h-screen flex flex-col justify-center items-center px-6 sm:px-12 md:px-20 lg:px-16 xl:px-24 py-16">
+      <div className="w-full lg:w-[50%] min-h-[calc(100svh-var(--nav-h))] flex flex-col justify-center items-center px-6 sm:px-12 md:px-20 lg:px-16 xl:px-24 py-16">
         <div className="w-full max-w-[440px]">
           
           {/* Header */}
