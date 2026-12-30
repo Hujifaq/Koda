@@ -1,0 +1,44 @@
+/* Each scene is a tall track with a screen-sized pane stuck to it; scrolling the track plays the scene.
+   The next section overlaps the last screen of the track, so it slides over the finished scene. */
+.c-track { position: relative; height: var(--track); }
+.c-pane { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.c-fill { position: absolute; inset: 0; }
+.c-sheet { position: relative; z-index: 10; margin-top: -100svh; border-radius: 56px 56px 0 0; background: #fdfdfd; }
+.c-sheet .c-pane { border-radius: 56px 56px 0 0; }
+
+/* Hidden until the pen reaches them (see KodaSignature), so the finished name never flashes on load. */
+.c-sign [data-letter], .c-sign [data-underline] { opacity: 0; }
+.c-lede { animation: c-lede 1s cubic-bezier(.22, 1, .36, 1) 1.1s backwards; }
+@keyframes c-lede { from { opacity: 0; translate: 0 24px; } }
+
+.c-card { width: min(1120px, 88vw); height: min(64svh, 600px); }
+
+/* Cards sit on the rim of a wheel whose centre is far below the screen. */
+.c-wheel { --w: 340px; --r: 2400px; --step: 10.4; position: absolute; left: 50%; top: 35svh; transform-origin: 0 var(--r); }
+.c-wheel > li {
+  position: absolute; top: 0; left: calc(var(--w) / -2); width: var(--w); height: min(54svh, 470px);
+  transform-origin: 50% var(--r); rotate: calc(var(--i) * var(--step) * 1deg);
+}
+@media (max-width: 767px) {
+  .c-wheel { --w: min(76vw, 320px); --r: 2000px; --step: 11.6; top: 30svh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-world, .c-gold-copy { visibility: hidden; }
+}
+/* Without motion every scene is laid out as a normal section, one after another. */
+@media (prefers-reduced-motion: reduce) {
+  .c-lede { animation: none; }
+  .c-track { height: auto; }
+  .c-pane { position: relative; height: auto; min-height: 100svh; }
+  .c-sheet { margin-top: -56px; }
+  .c-hero, .c-world, .c-mission, .c-deck, .c-gold, .c-gold-copy { position: relative; }
+  .c-hero { min-height: 100svh; }
+  .c-world { padding: 14vh 0 calc(14vh + 56px); }
+  .c-deck { display: grid; gap: 24px; justify-items: center; padding-top: 10vh; }
+  .c-deck > .c-card { position: relative; inset: auto; margin: 0; }
+  .c-fly, .c-tiles, .c-gold-art, .c-hole { display: none; }
+  .c-gold { clip-path: none !important; padding: 18vh 0 calc(18vh + 56px); }
+  .c-wheel { position: static; display: flex; gap: 20px; overflow-x: auto; padding: 48px 5.6vw 80px; }
+  .c-wheel > li { position: static; flex: none; rotate: none; }
+}

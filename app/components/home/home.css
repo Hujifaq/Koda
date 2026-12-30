@@ -1,0 +1,65 @@
+.home {
+  --h-purple: #450ab2;
+  --h-violet: #6414fa;
+  --h-pink: #f357a8;
+  --h-gold: #fbd62e;
+  --h-orange: #f67a33;
+  --h-sky: #7183e8;
+  --h-ink: #080808;
+  --h-card: #f9f9f9;
+  background: #fdfdfd;
+  color: var(--h-ink);
+  font-family: var(--font-darker), var(--font-inter), sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.home :focus-visible { outline: 2px solid var(--h-violet); outline-offset: 3px; }
+
+/* The scene is drawn at 1440 x 2100 and always covers the viewport width. */
+.home-hero { --art-w: max(100vw, 92svh); --art-h: calc(var(--art-w) * 1.45833); height: calc(190svh + var(--art-h)); }
+.home-scene { width: var(--art-w); height: var(--art-h); }
+
+/* Masks for the rising words; the padding keeps descenders from being cut. */
+.home-mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .03em .16em; margin: 0 -.03em -.16em; }
+.home-mask > span { display: inline-block; will-change: transform; }
+
+@keyframes home-float { 50% { transform: translate3d(0, -2.6%, 0) rotate(1.6deg); } }
+@keyframes home-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes home-spin { to { transform: rotate(360deg); } }
+@keyframes home-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes home-marquee { to { transform: translateX(-50%); } }
+@keyframes home-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-16%); } }
+@keyframes home-thrust { 50% { transform: translate3d(-2%, -5%, 0) rotate(-3deg); } }
+.home-float { animation: home-float 5.5s ease-in-out infinite; }
+.home-sway { animation: home-sway 3.4s ease-in-out infinite; transform-origin: 50% 3%; }
+.home-spin { animation: home-spin 26s linear infinite; transform-box: fill-box; transform-origin: center; }
+.home-blink { animation: home-blink 4.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.home-marquee { animation: home-marquee 7s linear infinite; }
+.home-hop { animation: home-hop 2.4s ease-in-out infinite; }
+.home-thrust { animation: home-thrust 3s ease-in-out infinite; }
+
+.home [data-offscreen] * { animation-play-state: paused; }
+
+/* Page-load entrance. In CSS, not GSAP, so the first server-rendered frame is already
+   the start pose; `translate` / `rotate` / `scale` leave GSAP's `transform` alone. */
+/* The purple card rises flat with the others hidden behind it, then drops into its tilt and reveals them. */
+/* The stack rises as one; the fan starts while it is still gliding, so there is no stop in between. */
+@keyframes home-in-up { from { translate: 0 50svh; } }
+@keyframes home-in-fan { from { translate: var(--hide-x) var(--hide-y); rotate: var(--unfan); } }
+@keyframes home-in-word { from { translate: 0 116%; } }
+@keyframes home-in-pop { from { scale: 0; } }
+.home-cards-in { animation: home-in-up 1.2s cubic-bezier(.22, 1, .36, 1) .1s backwards; }
+.home-card-in { animation: home-in-fan 1.15s cubic-bezier(.45, 0, .12, 1) calc(.42s + var(--lag)) backwards; }
+.home h1 [data-rise] { animation: home-in-word 1s cubic-bezier(.22, 1, .36, 1) calc(.1s + (var(--line, 0) + var(--i)) * .08s) backwards; }
+.home-cta-in { animation: home-in-pop .7s cubic-bezier(.34, 1.5, .64, 1) .55s backwards; }
+:nth-child(2) > .home-cta-in { animation-delay: .65s; }
+
+.home-btn { transition: transform .35s cubic-bezier(.2, .9, .3, 1.3), background-color .3s, color .3s, border-color .3s; }
+.home-btn:hover { transform: translateY(-3px); }
+.home-btn:active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-float, .home-sway, .home-spin, .home-blink, .home-marquee, .home-hop, .home-thrust,
+  .home-cards-in, .home-card-in, .home h1 [data-rise], .home-cta-in, :nth-child(2) > .home-cta-in { animation: none; }
+  .home-btn { transition: none; }
+}

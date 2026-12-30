@@ -5,30 +5,19 @@ import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { FiCheckCircle, FiCircle, FiPlayCircle, FiArrowLeft } from "react-icons/fi";
 import Link from "next/link";
-import { Navbar } from "../../../components/Navbar";
-
-interface CourseDetail {
-  id: string;
-  title: string;
-  duration: string;
-}
-
-interface Course {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  coursesDtl: CourseDetail[];
-}
+import { SiteNav } from "../../../components/SiteNav";
+import { useCourses } from "../../../components/courses/store";
 
 export default function LearnPage() {
   const { category, id } = useParams();
   const router = useRouter();
   const { status } = useSession();
 
-  const [course, setCourse] = useState<Course | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeSubjectId, setActiveSubjectId] = useState<string | null>(null);
+  const { courses, status: courseStatus } = useCourses();
+  const course = courses.find((c) => c.id === id);
+  const isLoading = courseStatus === "loading";
+  const [pickedSubjectId, setActiveSubjectId] = useState<string | null>(null);
+  const activeSubjectId = pickedSubjectId ?? course?.coursesDtl[0]?.id ?? null;
   const [completedSubjects, setCompletedSubjects] = useState<string[]>([]);
   
   const STORAGE_KEY = `koda_progress_${id}`;
@@ -39,30 +28,6 @@ export default function LearnPage() {
       router.push("/login");
     }
   }, [status, router]);
-
-  // Load course data
-  useEffect(() => {
-    const fetchCourse = async () => {
-      try {
-        const res = await fetch("https://course-api-983j.onrender.com/courses");
-        if (!res.ok) throw new Error("Failed to fetch");
-        const data: Course[] = await res.json();
-        const foundCourse = data.find((c) => c.id === id);
-        
-        if (foundCourse) {
-          setCourse(foundCourse);
-          if (foundCourse.coursesDtl.length > 0) {
-            setActiveSubjectId(foundCourse.coursesDtl[0].id);
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching course:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchCourse();
-  }, [id]);
 
   // Load progress from local storage
   useEffect(() => {
@@ -85,19 +50,25 @@ export default function LearnPage() {
 
   if (status === "loading" || isLoading) {
     return (
-      <div className="bg-[#f5f4ee] min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-black"></div>
+      <div className="bg-[#f5f4ee] min-h-screen flex flex-col">
+        <SiteNav bg="#f5f4ee" />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-black"></div>
+        </div>
       </div>
     );
   }
 
   if (!course) {
     return (
-      <div className="bg-[#f5f4ee] min-h-screen flex flex-col items-center justify-center">
-        <h1 className="text-3xl font-bold mb-4">Course Not Found</h1>
-        <Link href="/courses" className="text-black hover:underline">
-          Return to Courses
-        </Link>
+      <div className="bg-[#f5f4ee] min-h-screen flex flex-col">
+        <SiteNav bg="#f5f4ee" />
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <h1 className="text-3xl font-bold mb-4">Course Not Found</h1>
+          <Link href="/courses" className="text-black hover:underline">
+            Return to Courses
+          </Link>
+        </div>
       </div>
     );
   }
@@ -113,7 +84,7 @@ export default function LearnPage() {
 
   return (
     <div className="bg-[#f5f4ee] text-black min-h-screen flex flex-col font-sans selection:bg-black selection:text-white">
-      <Navbar />
+      <SiteNav bg="#f5f4ee" />
 
       <main className="flex-grow w-full max-w-[1600px] mx-auto px-4 md:px-8 pt-24 pb-12 flex flex-col lg:flex-row gap-8">
         

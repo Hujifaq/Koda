@@ -4,7 +4,7 @@ import { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import Link from "next/link";
-import { Navbar } from "./components/Navbar";
+import { SiteNav } from "./components/SiteNav";
 import { Footer } from "./components/Footer";
 import { JellyCursor } from "./components/JellyCursor";
 
@@ -149,7 +149,7 @@ export default function NotFoundPage() {
         <div className="absolute w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-[#ec4e39]/20 to-[#6ee7b7]/30 blur-[80px] transform translate-x-1/3 translate-y-1/3" />
       </div>
 
-      <Navbar />
+      <SiteNav bg="#f5f4ee" />
       
       <main className="flex-1 flex flex-col items-center justify-center relative z-10 px-6 py-20">
         

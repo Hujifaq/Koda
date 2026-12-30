@@ -1,19 +1,17 @@
 "use client";
 
 import React, { useRef } from 'react'
-import Image from 'next/image'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { useLenis } from 'lenis/react'
+import { RiseHeading } from './home/motion'
+import Character from './careers/Character'
 
 function SvgDraw() {
 
     gsap.registerPlugin(ScrollTrigger);
 
-    useLenis(ScrollTrigger.update);
-
-    const containerRef = useRef<HTMLElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     useGSAP(() => {
         if (!containerRef.current) return;
@@ -39,24 +37,39 @@ function SvgDraw() {
             });
         }
 
-        const textPath = containerRef.current.querySelector('.anim-text-path');
+        // The line of text flies along its curve with the rocket leading it, and stops on its last words.
+        const curve = containerRef.current.querySelector('#text-curve') as SVGPathElement | null;
+        const textPath = containerRef.current.querySelector<SVGTextPathElement>('.anim-text-path');
+        const rocket = containerRef.current.querySelector<SVGGElement>('[data-text-rocket]');
         const textPathSection = containerRef.current.querySelector('.text-path-section');
 
-        if (textPath && textPathSection) {
-            const proxy = { offset: 120 };
-            gsap.to(proxy, {
-                offset: -20,
-                ease: "none",
-                scrollTrigger: {
-                    trigger: textPathSection,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                },
-                onUpdate: () => {
-                    textPath.setAttribute("startOffset", `${proxy.offset}%`);
-                }
-            });
+        if (curve && textPath && rocket && textPathSection) {
+            const total = curve.getTotalLength();
+            const fly = { t: 0 };
+            const place = () => {
+                const half = textPath.getComputedTextLength() / 2;
+                const from = total + half + 160, to = total * 0.8 - half;
+                const centre = from + (to - from) * fly.t;
+                textPath.setAttribute("startOffset", `${centre}`);
+                // Past either end of the curve, carry on in a straight line.
+                const at = centre - half - 85;
+                const on = gsap.utils.clamp(2, total - 2, at);
+                const p = curve.getPointAtLength(on), a = curve.getPointAtLength(on + 2), b = curve.getPointAtLength(on - 2);
+                const dx = (b.x - a.x) / 4, dy = (b.y - a.y) / 4;
+                rocket.setAttribute("transform", `translate(${p.x + dx * (on - at)} ${p.y + dy * (on - at)}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + 90})`);
+            };
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                textPath.setAttribute("startOffset", "50%");
+                rocket.style.display = "none";
+            } else {
+                place();
+                gsap.to(fly, {
+                    t: 1,
+                    ease: "none",
+                    onUpdate: place,
+                    scrollTrigger: { trigger: textPathSection, start: "top 70%", end: "bottom bottom", scrub: true },
+                });
+            }
         }
 
         const handleMouseEnter = () => {
@@ -124,52 +137,39 @@ function SvgDraw() {
         window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('scroll', onScroll, { passive: true });
 
-        // Ensure triggers are properly sized slightly after load to account for image pop-in
-        const timeout = setTimeout(() => {
-            ScrollTrigger.refresh();
-        }, 500);
-
-        // Add a ResizeObserver to perfectly sync GSAP whenever the layout shifts (e.g. images loading, page transitions)
-        const resizeObserver = new ResizeObserver(() => {
-            ScrollTrigger.refresh();
-        });
-        resizeObserver.observe(containerRef.current);
-
         return () => {
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('scroll', onScroll);
-            clearTimeout(timeout);
-            resizeObserver.disconnect();
         };
     }, { scope: containerRef });
 
 
     return (
-        <main ref={containerRef} className='relative bg-[#f5f4ee] z-20 svgdraw-container'>
-            <div className='bg-[#f5f4ee] w-full min-h-screen rounded-t-3xl'>
-                <section className="relative w-full h-[100svh] p-8  bg-[#f5f4ee] flex justify-center items-center overflow-hidden">
-                    <h1 className="w-[60%] max-[1000px]:w-full text-center font-medium leading-[1.1] text-[4rem] max-[1000px]:text-[2rem] tracking-[-0.1rem] max-[1000px]:tracking-normal">Curriculums designed to make complex coding concepts click</h1>
+        <div ref={containerRef} className='relative z-20 svgdraw-container'>
+            <div className='w-full min-h-screen'>
+                <section className="relative w-full h-[100svh] p-5 flex justify-center items-center overflow-hidden">
+                    <RiseHeading lines={["Curriculums designed", "to make complex coding", "concepts click"]} className="text-center text-[min(9.6vw,clamp(44px,7vw,124px))] leading-[.84]" />
                 </section>
 
                 <section className="relative z-0 w-full p-8 flex flex-col gap-40 max-[1000px]:gap-20 spotlight">
                     <div className="relative z-10 flex flex-col items-center gap-12">
                         <div className="w-[80%] max-[1000px]:w-full flex justify-center">
-                            <Image src="/1.svg" alt="image1" width={1000} height={800} loading="lazy" quality={85} className="w-full h-auto object-contain bg-transparent max-[1000px]:scale-[2] max-[1000px]:mt-14" />
+                            <Character name="stride" label="A woman bounding along with a giant mug of coffee and a laptop" className="w-[min(100%,680px,86svh)]" />
                         </div>
                     </div>
 
                     <div className="relative z-10 flex justify-center gap-8 max-[1000px]:flex-col">
                         <div className="flex-1 flex flex-col justify-center">
-                            <div className="w-[75%] max-[1000px]:w-full mx-auto p-8 bg-[var(--base-200)] rounded-2xl flex flex-col gap-4">
-                                <h2 className="font-medium leading-[1.1] text-[2.5rem] max-[1000px]:text-[1.5rem] tracking-[-0.075rem] max-[1000px]:tracking-normal">Learn by building real-world projects</h2>
-                                <p className="text-[1.125rem] max-[1000px]:text-[1rem] font-medium">
-                                    Forget boring lectures. At Koda, you'll learn by building actual applications—from dynamic frontends to robust APIs—so you're ready for the job market.
+                            <div className="w-[75%] max-[1000px]:w-full mx-auto p-8 md:p-10 bg-[var(--h-gold)] rounded-[40px] flex flex-col gap-5">
+                                <h2 className="text-[clamp(40px,4.4vw,76px)] leading-[.84]">Learn by building real-world projects</h2>
+                                <p className="text-[clamp(20px,1.7vw,26px)] leading-[1]">
+                                    Forget boring lectures. At Koda, you&apos;ll learn by building actual applications—from dynamic frontends to robust APIs—so you&apos;re ready for the job market.
                                 </p>
                             </div>
                         </div>
                         <div className="flex-1 flex flex-col justify-center">
                             <div>
-                                <Image src="/2.svg" alt="image2" width={500} height={400} loading="lazy" quality={85} className="w-full h-full object-cover bg-transparent min-[1000px]:scale-[1.8] sm:rotate-10 scale-[2] sm:mt-0 mt-10" />
+                                <Character name="call" label="A woman lying back in a beanbag, chatting on the phone" className="mx-auto w-[min(100%,660px)]" />
                             </div>
                         </div>
                     </div>
@@ -177,20 +177,20 @@ function SvgDraw() {
                     <div className="relative z-10 flex justify-center gap-8 max-[1000px]:flex-col">
                         <div className="flex-1 flex flex-col justify-center">
                             <div>
-                                <Image src="/3.svg" alt="image3" width={500} height={400} loading="lazy" quality={85} className="w-full h-full object-cover bg-transparent min-[1000px]:scale-[1.8] sm:-rotate-5 scale-[2] sm:mt-0 mt-10 " />
+                                <Character name="juggle" label="A man juggling a code block, a flower and a pencil" className="mx-auto w-[min(100%,660px)]" />
                             </div>
                         </div>
                         <div className="flex-1 flex flex-col justify-center">
-                            <div className="w-[75%] max-[1000px]:w-full mx-auto p-8 bg-[var(--base-200)] rounded-2xl flex flex-col gap-4">
-                                <h2 className="font-medium leading-[1.1] text-[2.5rem] max-[1000px]:text-[1.5rem] tracking-[-0.075rem] max-[1000px]:tracking-normal">Master the tools that matter</h2>
-                                <p className="text-[1.125rem] max-[1000px]:text-[1rem] font-medium">
+                            <div className="w-[75%] max-[1000px]:w-full mx-auto p-8 md:p-10 bg-[var(--h-pink)] rounded-[40px] flex flex-col gap-5">
+                                <h2 className="text-[clamp(40px,4.4vw,76px)] leading-[.84]">Master the tools that matter</h2>
+                                <p className="text-[clamp(20px,1.7vw,26px)] leading-[1]">
                                     Stop wasting time on outdated tech. We constantly update our curriculum to focus on modern frameworks like Next.js, React, and TypeScript so your skills remain highly relevant.
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div className="relative z-10 mb-[5rem] sm:mb-0 flex justify-center gap-8 max-[1000px]:flex-col">
-                        <div className="w-[100%] max-[1000px]:scale-[2]"><Image src='/4.svg' alt='image4' width={1000} height={800} loading="lazy" quality={85} className="w-full h-full object-cover bg-transparent" /></div>
+                        <div className="w-full"><Character name="float" label="A man in headphones floating cross-legged while he codes" className="mx-auto w-[min(100%,720px,88svh)]" /></div>
 
                     </div>
 
@@ -202,29 +202,22 @@ function SvgDraw() {
                     </div>
                 </section>
 
-                <section className="relative w-full h-[100svh] bg-[var(--base-200)] flex justify-center items-center overflow-hidden text-path-section rounded-3xl">
-                    <svg className="w-full max-w-[1400px] h-auto overflow-visible" viewBox="0 0 1000 300">
-                        <path 
-                            id="text-curve" 
-                            d="M -200 150 C 200 450, 800 -150, 1200 150" 
-                            fill="none" 
-                            stroke="transparent" 
-                        />
-                        <text className="fill-black font-semibold tracking-tight uppercase text-[2.2rem] sm:text-[2.2rem] md:text-[2.2rem] lg:text-[2.5rem]" dominantBaseline="middle">
-                            <textPath 
-                                className="anim-text-path"
-                                href="#text-curve" 
-                                startOffset="50%"
-                                textAnchor="middle"
-                            >
-                                Write cleaner code. Build faster apps. Shape the future.
-                            </textPath>
-                        </text>
-                    </svg>
+                <section data-nav-tint="#450ab2" data-nav-ink="light" className="text-path-section relative h-[260svh] w-full rounded-t-[56px] rounded-b-[48px] bg-[#450ab2] motion-reduce:h-[100svh]">
+                    <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden rounded-b-[48px]">
+                        <svg className="h-auto w-full shrink-0 overflow-visible max-md:w-[230%]" viewBox="0 0 1000 300">
+                            <path id="text-curve" d="M -200 150 C 200 450, 800 -150, 1200 150" fill="none" stroke="#6414fa" strokeWidth="96" strokeLinecap="round" />
+                            <text className="fill-white text-[74px]" dominantBaseline="middle">
+                                <textPath className="anim-text-path" href="#text-curve" startOffset="50%" textAnchor="middle">
+                                    Write cleaner code. Build faster apps. Shape the future.
+                                </textPath>
+                            </text>
+                            <g data-text-rocket><image href="/home/rocket.webp" x="-41" y="-60" width="82" height="120" /></g>
+                        </svg>
+                    </div>
                 </section>
 
             </div>
-        </main>
+        </div>
     )
 }
 

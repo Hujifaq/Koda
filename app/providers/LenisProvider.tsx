@@ -1,14 +1,18 @@
 "use client";
 
-import { ReactLenis, useLenis } from "lenis/react";
-import { ReactNode, useEffect, Suspense } from "react";
+import "lenis/dist/lenis.css";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import { ReactNode, useEffect, useRef, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function ScrollManager() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const lenis = useLenis();
+  const lenis = useLenis(() => ScrollTrigger.update());
 
   // Prevent browser from jerking the scroll position on back/forward
   useEffect(() => {
@@ -28,22 +32,23 @@ function ScrollManager() {
     ScrollTrigger.clearScrollMemory("manual");
     window.scrollTo(0, 0);
 
-    // Because next-transition-router takes 1-2 seconds to fully swap the DOM,
-    // we continually force GSAP and Lenis to recalculate their heights during this window.
-    const intervalId = setInterval(() => {
-      ScrollTrigger.refresh();
-      lenis.resize();
-    }, 250);
-
-    // Stop checking after 2.5 seconds (when the transition is 100% done)
-    const timeoutId = setTimeout(() => {
-      clearInterval(intervalId);
-      ScrollTrigger.refresh();
-      lenis.resize();
-    }, 2500);
+    // The router swaps the page in 1-2 seconds later, and fonts or data can still change
+    // its height. Recalculate only when that happens, not on a timer while the user scrolls.
+    let height = document.body.offsetHeight;
+    let timeoutId: ReturnType<typeof setTimeout>;
+    const observer = new ResizeObserver(() => {
+      if (document.body.offsetHeight === height) return;
+      height = document.body.offsetHeight;
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      }, 150);
+    });
+    observer.observe(document.body);
 
     return () => {
-      clearInterval(intervalId);
+      observer.disconnect();
       clearTimeout(timeoutId);
     };
   }, [pathname, searchParams, lenis]);
@@ -52,11 +57,22 @@ function ScrollManager() {
 }
 
 export function LenisProvider({ children }: { children: ReactNode }) {
+  const ref = useRef<LenisRef>(null);
+
+  // One clock for both: Lenis moves the page, then GSAP draws that same position in the same frame.
+  useEffect(() => {
+    const raf = (time: number) => ref.current?.lenis?.raf(time * 1000);
+    gsap.ticker.add(raf, false, true);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(raf);
+      gsap.ticker.lagSmoothing(500, 33);
+    };
+  }, []);
+
   return (
-    <ReactLenis root options={{
-      lerp: 0.1,
-      duration: 1.2
-    }}>
+    // `lerp` only: with `duration` set as well, every wheel tick restarts a fixed-length ease.
+    <ReactLenis root ref={ref} options={{ lerp: 0.12, autoRaf: false }}>
       <Suspense fallback={null}>
         <ScrollManager />
       </Suspense>

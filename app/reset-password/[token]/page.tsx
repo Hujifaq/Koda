@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { FiLock } from "react-icons/fi";
+import { FiLock, FiArrowLeft } from "react-icons/fi";
 
 export default function ResetPasswordPage() {
   const params = useParams();
@@ -62,6 +63,13 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="min-h-screen w-full flex flex-col justify-center items-center bg-[#f5f3ef] px-6">
+      <Link
+        href="/login"
+        className="absolute top-6 left-6 z-50 flex items-center gap-2 px-4 py-2 rounded-xl bg-white/80 border border-neutral-200/50 backdrop-blur-sm text-neutral-700 text-xs font-semibold shadow-sm transition-all hover:-translate-y-[1px]"
+      >
+        <FiArrowLeft className="text-sm" />
+        Back to Login
+      </Link>
       <div className="w-full max-w-[440px]">
         {/* Header */}
         <div className="mb-10 text-left">
